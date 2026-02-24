@@ -1,0 +1,147 @@
+<!-- Detail Modal Overlay -->
+<div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div id="detailBackdrop"
+        class="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-300 opacity-0"
+        onclick="closeDetailModal()"></div>
+
+    <div id="detailContent"
+        class="relative w-full max-w-lg bg-gradient-to-br from-slate-800/95 via-slate-800/98 to-slate-900/95 backdrop-blur-2xl border border-white/10 rounded-3xl shadow-2xl shadow-purple-900/30 transform transition-all duration-300 scale-95 opacity-0 max-h-[90vh] overflow-y-auto">
+
+        <!-- Header -->
+        <div
+            class="sticky top-0 z-10 bg-slate-800/80 backdrop-blur-xl rounded-t-3xl px-6 pt-6 pb-4 border-b border-white/5">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div
+                        class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-cyan-600 flex items-center justify-center shadow-lg shadow-sky-500/25">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold text-white">Detail Tugas</h2>
+                        <p class="text-xs text-slate-400">Informasi lengkap tugas</p>
+                    </div>
+                </div>
+                <button onclick="closeDetailModal()" type="button"
+                    class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-all duration-200">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Body -->
+        <div class="px-6 py-5 space-y-4">
+            <!-- Nama Tugas -->
+            <div class="space-y-1">
+                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Nama Tugas</p>
+                <p id="detailTaskName" class="text-white text-sm font-semibold"></p>
+            </div>
+
+            <!-- Waktu -->
+            <div class="grid grid-cols-2 gap-4">
+                <div class="bg-white/5 border border-white/10 rounded-xl p-3 space-y-1">
+                    <p class="text-xs font-medium text-green-400 flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        Waktu Mulai
+                    </p>
+                    <p id="detailStartTime" class="text-white text-sm font-semibold">-</p>
+                </div>
+                <div class="bg-white/5 border border-white/10 rounded-xl p-3 space-y-1">
+                    <p class="text-xs font-medium text-rose-400 flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        Waktu Selesai
+                    </p>
+                    <p id="detailEndTime" class="text-white text-sm font-semibold">-</p>
+                </div>
+            </div>
+
+            <!-- Durasi -->
+            <div class="bg-white/5 border border-white/10 rounded-xl p-3 space-y-1">
+                <p class="text-xs font-medium text-amber-400 flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    Durasi
+                </p>
+                <p id="detailDuration" class="text-white text-sm font-semibold">-</p>
+            </div>
+
+            <!-- Keterangan -->
+            <div class="space-y-1">
+                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Keterangan</p>
+                <p id="detailDescription" class="text-slate-300 text-sm">-</p>
+            </div>
+
+            <!-- Detail -->
+            <div class="space-y-1">
+                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Detail Kegiatan</p>
+                <div id="detailDetail"
+                    class="bg-white/5 border border-white/10 rounded-xl p-4 text-slate-300 text-sm whitespace-pre-wrap min-h-[60px]">
+                    -</div>
+            </div>
+
+            <!-- Close Button -->
+            <div class="pt-2 pb-1">
+                <button type="button" onclick="closeDetailModal()"
+                    class="w-full bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 font-medium px-5 py-3 rounded-xl text-sm transition-all duration-300">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function formatDuration(minutes) {
+        if (!minutes) return '-';
+        const m = parseInt(minutes);
+        if (m < 60) return m + ' menit';
+        const jam = Math.floor(m / 60);
+        const sisa = m % 60;
+        return jam + ' jam' + (sisa > 0 ? ' ' + sisa + ' menit' : '');
+    }
+
+    function openDetailModal(data) {
+        document.getElementById('detailTaskName').textContent = data.text || '-';
+        document.getElementById('detailStartTime').textContent = data.start_time || '-';
+        document.getElementById('detailEndTime').textContent = data.end_time || '-';
+        document.getElementById('detailDuration').textContent = formatDuration(data.duration);
+        document.getElementById('detailDescription').textContent = data.description || '-';
+        document.getElementById('detailDetail').textContent = data.detail || '-';
+
+        const modal = document.getElementById('detailModal');
+        const backdrop = document.getElementById('detailBackdrop');
+        const content = document.getElementById('detailContent');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        requestAnimationFrame(() => {
+            backdrop.classList.remove('opacity-0'); backdrop.classList.add('opacity-100');
+            content.classList.remove('scale-95', 'opacity-0'); content.classList.add('scale-100', 'opacity-100');
+        });
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeDetailModal() {
+        const backdrop = document.getElementById('detailBackdrop');
+        const content = document.getElementById('detailContent');
+        backdrop.classList.remove('opacity-100'); backdrop.classList.add('opacity-0');
+        content.classList.remove('scale-100', 'opacity-100'); content.classList.add('scale-95', 'opacity-0');
+        setTimeout(() => {
+            document.getElementById('detailModal').classList.remove('flex');
+            document.getElementById('detailModal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }, 300);
+    }
+</script>

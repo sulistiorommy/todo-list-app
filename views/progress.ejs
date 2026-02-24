@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Progress & Statistik - To-Do List App</title>
+    <meta name="description" content="Statistik penyelesaian tugas harian, mingguan, dan bulanan" />
+    <link rel="stylesheet" href="/css/styles.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+
+<body id="appBody" class="min-h-screen font-sans antialiased"
+    style="background: linear-gradient(to bottom right, #0f172a, #581c87, #0f172a); --accent: 168,85,247; --accent2: 99,102,241; --accent-hex: #a855f7; --accent2-hex: #6366f1;">
+
+    <!-- Ambient Glow Effects -->
+    <div id="ambientGlow" class="fixed inset-0 overflow-hidden pointer-events-none">
+        <div id="glow1" class="absolute top-[-50%] left-[-20%] w-[70%] h-[70%] rounded-full blur-3xl animate-pulse"
+            style="background: rgba(var(--accent), 0.1);"></div>
+        <div id="glow2" class="absolute bottom-[-30%] right-[-20%] w-[60%] h-[60%] rounded-full blur-3xl animate-pulse"
+            style="background: rgba(var(--accent2), 0.1); animation-delay: 1s;"></div>
+    </div>
+
+    <div class="relative z-10 flex flex-col min-h-screen p-4 sm:p-6">
+
+        <!-- Top Navbar -->
+        <div class="w-full max-w-3xl mx-auto mb-6">
+            <div
+                class="backdrop-blur-xl bg-slate-900/80 border border-white/10 rounded-2xl px-5 py-3 shadow-lg flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg flex items-center justify-center shadow-md"
+                        style="background: linear-gradient(to bottom right, var(--accent-hex), var(--accent2-hex)); box-shadow: 0 4px 6px rgba(var(--accent), 0.2);">
+                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-white text-sm font-semibold">
+                            <%= user.username %>
+                        </p>
+                        <p class="text-slate-500 text-xs">
+                            <%= user.email %>
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <!-- Back to Dashboard -->
+                    <a href="/"
+                        class="flex items-center gap-2 text-white text-sm font-semibold px-3 py-2 rounded-xl transition-all duration-300 hover:scale-105"
+                        style="background: linear-gradient(to right, var(--accent-hex), var(--accent2-hex)); box-shadow: 0 4px 6px rgba(var(--accent), 0.25);">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                        </svg>
+                        <span>Tugas</span>
+                    </a>
+                    <a href="/logout"
+                        class="flex items-center gap-2 text-slate-400 hover:text-red-400 text-sm font-medium px-3 py-2 rounded-lg hover:bg-white/5 transition-all duration-300">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                        </svg>
+                        Keluar
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex-1 flex items-start justify-center">
+            <div class="w-full max-w-3xl">
+
+                <!-- Page Header -->
+                <div class="text-center mb-8">
+                    <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl shadow-lg mb-4"
+                        style="background: linear-gradient(to bottom right, var(--accent-hex), var(--accent2-hex)); box-shadow: 0 10px 15px rgba(var(--accent), 0.25);">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                        </svg>
+                    </div>
+                    <h1 class="text-3xl sm:text-4xl font-bold text-white tracking-tight">
+                        Progress <span class="bg-clip-text text-transparent"
+                            style="background-image: linear-gradient(to right, var(--accent-hex), var(--accent2-hex)); -webkit-background-clip: text;">&
+                            Statistik</span>
+                    </h1>
+                    <p class="text-slate-400 mt-2 text-sm">Pantau kebiasaan dan produktivitasmu 📊</p>
+                </div>
+
+                <!-- ============================================================ -->
+                <!-- DAILY STATS -->
+                <!-- ============================================================ -->
+                <div class="mb-6">
+                    <div class="backdrop-blur-xl bg-slate-900/80 border border-white/10 rounded-2xl p-6 shadow-lg">
+                        <div class="flex items-center gap-2 mb-4">
+                            <span class="text-lg">☀️</span>
+                            <h2 class="text-white text-base font-bold">Statistik Hari Ini</h2>
+                            <span class="text-slate-500 text-xs ml-auto">
+                                <%= todayStr %>
+                            </span>
+                        </div>
+
+                        <div class="flex items-center gap-6">
+                            <!-- Circular Progress -->
+                            <div class="relative flex-shrink-0">
+                                <svg class="w-24 h-24 transform -rotate-90" viewBox="0 0 100 100">
+                                    <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,0.05)"
+                                        stroke-width="8" />
+                                    <circle cx="50" cy="50" r="42" fill="none" stroke="url(#progressGradient)"
+                                        stroke-width="8" stroke-linecap="round"
+                                        stroke-dasharray="<%= (daily.percent / 100) * 263.89 %> 263.89"
+                                        style="transition: stroke-dasharray 0.6s ease;" />
+                                    <defs>
+                                        <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                            <stop offset="0%" style="stop-color: var(--accent-hex)" />
+                                            <stop offset="100%" style="stop-color: var(--accent2-hex)" />
+                                        </linearGradient>
+                                    </defs>
+                                </svg>
+                                <div class="absolute inset-0 flex items-center justify-center">
+                                    <span class="text-white text-xl font-bold">
+                                        <%= daily.percent %>%
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Stats Text -->
+                            <div class="flex-1 space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-slate-400 text-sm">Total Tugas</span>
+                                    <span class="text-white text-sm font-bold">
+                                        <%= daily.total %>
+                                    </span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-slate-400 text-sm">Selesai</span>
+                                    <span class="text-sm font-bold" style="color: var(--accent-hex);">
+                                        <%= daily.completed %>
+                                    </span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-slate-400 text-sm">Belum</span>
+                                    <span class="text-slate-300 text-sm font-bold">
+                                        <%= daily.total - daily.completed %>
+                                    </span>
+                                </div>
+                                <!-- Progress Bar -->
+                                <div class="w-full h-2 bg-white/5 rounded-full overflow-hidden">
+                                    <div class="h-full rounded-full transition-all duration-500"
+                                        style="width: <%= daily.percent %>%; background: linear-gradient(to right, var(--accent-hex), var(--accent2-hex));">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============================================================ -->
+                <!-- WEEKLY STATS -->
+                <!-- ============================================================ -->
+                <div class="mb-6">
+                    <div class="backdrop-blur-xl bg-slate-900/80 border border-white/10 rounded-2xl p-6 shadow-lg">
+                        <div class="flex items-center gap-2 mb-4">
+                            <span class="text-lg">📅</span>
+                            <h2 class="text-white text-base font-bold">Statistik Mingguan</h2>
+                            <span class="text-slate-500 text-xs ml-auto">
+                                <%= weekly.total %> tugas selesai
+                            </span>
+                        </div>
+                        <div class="relative" style="height: 220px;">
+                            <canvas id="weeklyChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============================================================ -->
+                <!-- MONTHLY STATS -->
+                <!-- ============================================================ -->
+                <div class="mb-6">
+                    <div class="backdrop-blur-xl bg-slate-900/80 border border-white/10 rounded-2xl p-6 shadow-lg">
+                        <div class="flex items-center gap-2 mb-4">
+                            <span class="text-lg">📆</span>
+                            <h2 class="text-white text-base font-bold">Statistik Bulanan</h2>
+                            <span class="text-slate-500 text-xs ml-auto">
+                                <%= monthly.total %> tugas selesai
+                            </span>
+                        </div>
+                        <div class="relative" style="height: 220px;">
+                            <canvas id="monthlyChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <div class="text-center mt-8 mb-4">
+                    <p class="text-slate-600 text-xs">Dibuat dengan 💜 menggunakan Node.js & Tailwind CSS</p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Theme loader (same as index.ejs) -->
+    <script>
+        (function () {
+            var themes = [
+                { name: 'Ungu', bg: 'linear-gradient(135deg, #0f172a 0%, #581c87 50%, #0f172a 100%)', accent: '168,85,247', accent2: '99,102,241', accentHex: '#a855f7', accent2Hex: '#6366f1' },
+                { name: 'Biru', bg: 'linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #0f172a 100%)', accent: '37,99,235', accent2: '14,165,233', accentHex: '#2563eb', accent2Hex: '#0ea5e9' },
+                { name: 'Hijau', bg: 'linear-gradient(135deg, #0f172a 0%, #064e3b 50%, #0f172a 100%)', accent: '5,150,105', accent2: '16,185,129', accentHex: '#059669', accent2Hex: '#10b981' },
+                { name: 'Merah', bg: 'linear-gradient(135deg, #0f172a 0%, #7f1d1d 50%, #0f172a 100%)', accent: '220,38,38', accent2: '244,63,94', accentHex: '#dc2626', accent2Hex: '#f43f5e' },
+                { name: 'Pink', bg: 'linear-gradient(135deg, #0f172a 0%, #831843 50%, #0f172a 100%)', accent: '219,39,119', accent2: '236,72,153', accentHex: '#db2777', accent2Hex: '#ec4899' },
+                { name: 'Kuning', bg: 'linear-gradient(135deg, #0f172a 0%, #78350f 50%, #0f172a 100%)', accent: '217,119,6', accent2: '245,158,11', accentHex: '#d97706', accent2Hex: '#f59e0b' },
+                { name: 'Cyan', bg: 'linear-gradient(135deg, #0f172a 0%, #164e63 50%, #0f172a 100%)', accent: '8,145,178', accent2: '6,182,212', accentHex: '#0891b2', accent2Hex: '#06b6d4' },
+                { name: 'Gelap', bg: 'linear-gradient(135deg, #111827 0%, #1f2937 50%, #111827 100%)', accent: '55,65,81', accent2: '75,85,99', accentHex: '#374151', accent2Hex: '#4b5563' }
+            ];
+
+            var serverThemeType = '<%= themeType %>';
+            var serverThemeValue = '<%= themeValue %>';
+            var body = document.getElementById('appBody');
+
+            function setAccentColors(theme) {
+                body.style.setProperty('--accent', theme.accent);
+                body.style.setProperty('--accent2', theme.accent2);
+                body.style.setProperty('--accent-hex', theme.accentHex);
+                body.style.setProperty('--accent2-hex', theme.accent2Hex);
+            }
+
+            if (serverThemeType === 'image' && serverThemeValue) {
+                body.style.background = 'url(' + serverThemeValue + ') center/cover no-repeat fixed';
+                body.classList.add('light-mode');
+            } else if (serverThemeType === 'theme') {
+                var idx = parseInt(serverThemeValue || '0');
+                if (themes[idx]) {
+                    body.style.background = themes[idx].bg;
+                    setAccentColors(themes[idx]);
+                }
+            } else {
+                setAccentColors(themes[0]);
+            }
+        })();
+    </script>
+
+    <!-- Data dari server (dikirim sebagai JSON agar tidak bergantung pada EJS raw tag) -->
+    <script id="chartData" type="application/json">
+      {
+        "weeklyLabels": <%= JSON.stringify(weekly.data.map(function(d){ return d.label; })) %>,
+        "weeklyValues": <%= JSON.stringify(weekly.data.map(function(d){ return d.count; })) %>,
+        "monthlyLabels": <%= JSON.stringify(monthly.data.map(function(d){ return d.label; })) %>,
+        "monthlyValues": <%= JSON.stringify(monthly.data.map(function(d){ return d.count; })) %>
+      }
+    </script>
+
+    <!-- Chart.js rendering -->
+    <script>
+        (function () {
+            // Pastikan Chart.js sudah loaded
+            if (typeof Chart === 'undefined') {
+                console.error('Chart.js gagal dimuat.');
+                document.getElementById('weeklyChart').parentElement.innerHTML = '<p class="text-slate-500 text-sm text-center py-8">Chart.js gagal dimuat. Refresh halaman.</p>';
+                document.getElementById('monthlyChart').parentElement.innerHTML = '<p class="text-slate-500 text-sm text-center py-8">Chart.js gagal dimuat. Refresh halaman.</p>';
+                return;
+            }
+
+            // Baca data dari JSON element
+            var chartData = JSON.parse(document.getElementById('chartData').textContent);
+            var weeklyLabels = chartData.weeklyLabels;
+            var weeklyValues = chartData.weeklyValues;
+            var monthlyLabels = chartData.monthlyLabels;
+            var monthlyValues = chartData.monthlyValues;
+
+            console.log('Weekly data:', weeklyLabels, weeklyValues);
+            console.log('Monthly data:', monthlyLabels, monthlyValues);
+
+            // Ambil accent colors dari CSS variables
+            var accentHex = getComputedStyle(document.getElementById('appBody')).getPropertyValue('--accent-hex').trim() || '#a855f7';
+            var accent2Hex = getComputedStyle(document.getElementById('appBody')).getPropertyValue('--accent2-hex').trim() || '#6366f1';
+
+            // Chart global defaults
+            Chart.defaults.color = 'rgba(148, 163, 184, 0.8)';
+            Chart.defaults.font.family = 'Inter, sans-serif';
+            Chart.defaults.font.size = 11;
+
+            function createGradient(ctx, color1, color2) {
+                var gradient = ctx.createLinearGradient(0, 0, 0, 200);
+                gradient.addColorStop(0, color1);
+                gradient.addColorStop(1, color2);
+                return gradient;
+            }
+
+            function createBarGradient(ctx, hex1, hex2) {
+                var gradient = ctx.createLinearGradient(0, 0, 0, 200);
+                gradient.addColorStop(0, hex1);
+                gradient.addColorStop(1, hex2 + '80');
+                return gradient;
+            }
+
+            // ============ WEEKLY CHART ============
+            var weeklyCtx = document.getElementById('weeklyChart').getContext('2d');
+            new Chart(weeklyCtx, {
+                type: 'bar',
+                data: {
+                    labels: weeklyLabels,
+                    datasets: [{
+                        label: 'Tugas Selesai',
+                        data: weeklyValues,
+                        backgroundColor: createBarGradient(weeklyCtx, accentHex, accent2Hex),
+                        borderColor: accentHex,
+                        borderWidth: 1,
+                        borderRadius: 6,
+                        borderSkipped: false,
+                        maxBarThickness: 40
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                            borderColor: 'rgba(255,255,255,0.1)',
+                            borderWidth: 1,
+                            cornerRadius: 10,
+                            padding: 10,
+                            titleFont: { weight: 'bold' },
+                            callbacks: {
+                                title: function (items) { return items[0].label; },
+                                label: function (item) { return item.raw + ' tugas selesai'; }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(255,255,255,0.03)' },
+                            ticks: { color: 'rgba(148,163,184,0.7)' }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(255,255,255,0.03)' },
+                            ticks: {
+                                color: 'rgba(148,163,184,0.7)',
+                                stepSize: 1,
+                                callback: function (v) { return Number.isInteger(v) ? v : ''; }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // ============ MONTHLY CHART ============
+            var monthlyCtx = document.getElementById('monthlyChart').getContext('2d');
+            new Chart(monthlyCtx, {
+                type: 'bar',
+                data: {
+                    labels: monthlyLabels,
+                    datasets: [{
+                        label: 'Tugas Selesai',
+                        data: monthlyValues,
+                        backgroundColor: createBarGradient(monthlyCtx, accent2Hex, accentHex),
+                        borderColor: accent2Hex,
+                        borderWidth: 1,
+                        borderRadius: 4,
+                        borderSkipped: false,
+                        maxBarThickness: 24
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                            borderColor: 'rgba(255,255,255,0.1)',
+                            borderWidth: 1,
+                            cornerRadius: 10,
+                            padding: 10,
+                            titleFont: { weight: 'bold' },
+                            callbacks: {
+                                title: function (items) { return 'Tanggal ' + items[0].label; },
+                                label: function (item) { return item.raw + ' tugas selesai'; }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(255,255,255,0.03)' },
+                            ticks: { color: 'rgba(148,163,184,0.7)', maxRotation: 0 }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(255,255,255,0.03)' },
+                            ticks: {
+                                color: 'rgba(148,163,184,0.7)',
+                                stepSize: 1,
+                                callback: function (v) { return Number.isInteger(v) ? v : ''; }
+                            }
+                        }
+                    }
+                }
+            });
+        })();
+    </script>
+
+    <style>
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        body.light-mode .text-white {
+            color: #1e293b !important;
+        }
+
+        body.light-mode .text-slate-400,
+        body.light-mode .text-slate-500 {
+            color: #475569 !important;
+        }
+
+        body.light-mode .text-slate-600 {
+            color: #64748b !important;
+        }
+
+        body.light-mode .bg-slate-900\/80 {
+            background: rgba(255, 255, 255, 0.85) !important;
+        }
+
+        body.light-mode .border-white\/10 {
+            border-color: rgba(0, 0, 0, 0.1) !important;
+        }
+
+        body.light-mode .bg-clip-text.text-transparent {
+            -webkit-text-fill-color: var(--accent-hex) !important;
+        }
+
+        body.light-mode #ambientGlow {
+            display: none !important;
+        }
+
+        body.light-mode .shadow-lg {
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08) !important;
+        }
+    </style>
+
+</body>
+
+</html>
