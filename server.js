@@ -443,6 +443,12 @@ app.get('/progress', requireAuth, async (req, res) => {
             daily: { total: dailyTotal, completed: dailyCompleted, percent: dailyPercent },
             weekly: { data: weeklyData, total: weeklyTotal },
             monthly: { data: monthlyData, total: monthlyTotal },
+            chartDataJson: JSON.stringify({
+                weeklyLabels: weeklyData.map(d => d.label),
+                weeklyValues: weeklyData.map(d => d.count),
+                monthlyLabels: monthlyData.map(d => d.label),
+                monthlyValues: monthlyData.map(d => d.count)
+            }),
             todayStr,
             user: {
                 username: req.session.username,
@@ -457,6 +463,10 @@ app.get('/progress', requireAuth, async (req, res) => {
             daily: { total: 0, completed: 0, percent: 0 },
             weekly: { data: [], total: 0 },
             monthly: { data: [], total: 0 },
+            chartDataJson: JSON.stringify({
+                weeklyLabels: [], weeklyValues: [],
+                monthlyLabels: [], monthlyValues: []
+            }),
             todayStr,
             user: {
                 username: req.session.username,

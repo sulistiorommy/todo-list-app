@@ -245,15 +245,8 @@
         })();
     </script>
 
-    <!-- Data dari server (dikirim sebagai JSON agar tidak bergantung pada EJS raw tag) -->
-    <script id="chartData" type="application/json">
-      {
-        "weeklyLabels": <%= JSON.stringify(weekly.data.map(function(d){ return d.label; })) %>,
-        "weeklyValues": <%= JSON.stringify(weekly.data.map(function(d){ return d.count; })) %>,
-        "monthlyLabels": <%= JSON.stringify(monthly.data.map(function(d){ return d.label; })) %>,
-        "monthlyValues": <%= JSON.stringify(monthly.data.map(function(d){ return d.count; })) %>
-      }
-    </script>
+    <!-- Data chart dikirim via data-attribute (aman dari HTML-escape) -->
+    <div id="chartDataHolder" data-chart="<%= chartDataJson %>" style="display:none;"></div>
 
     <!-- Chart.js rendering -->
     <script>
@@ -261,20 +254,15 @@
             // Pastikan Chart.js sudah loaded
             if (typeof Chart === 'undefined') {
                 console.error('Chart.js gagal dimuat.');
-                document.getElementById('weeklyChart').parentElement.innerHTML = '<p class="text-slate-500 text-sm text-center py-8">Chart.js gagal dimuat. Refresh halaman.</p>';
-                document.getElementById('monthlyChart').parentElement.innerHTML = '<p class="text-slate-500 text-sm text-center py-8">Chart.js gagal dimuat. Refresh halaman.</p>';
                 return;
             }
 
-            // Baca data dari JSON element
-            var chartData = JSON.parse(document.getElementById('chartData').textContent);
+            // Baca data dari data-attribute (browser otomatis decode &#34; -> ")
+            var chartData = JSON.parse(document.getElementById('chartDataHolder').getAttribute('data-chart'));
             var weeklyLabels = chartData.weeklyLabels;
             var weeklyValues = chartData.weeklyValues;
             var monthlyLabels = chartData.monthlyLabels;
             var monthlyValues = chartData.monthlyValues;
-
-            console.log('Weekly data:', weeklyLabels, weeklyValues);
-            console.log('Monthly data:', monthlyLabels, monthlyValues);
 
             // Ambil accent colors dari CSS variables
             var accentHex = getComputedStyle(document.getElementById('appBody')).getPropertyValue('--accent-hex').trim() || '#a855f7';
